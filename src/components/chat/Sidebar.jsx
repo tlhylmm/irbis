@@ -1,0 +1,68 @@
+import React, { useState } from 'react';
+import { useMessageStore } from '../../stores/useMessageStore';
+import { useAuthStore } from '../../stores/useAuthStore';
+
+const Sidebar = ({ className = '' }) => {
+    const { contacts, selectContact, activeContact, addContact, messagesLeft } = useMessageStore();
+    const { profile } = useAuthStore();
+    const [newContact, setNewContact] = useState('');
+
+    const handleAdd = (e) => {
+        e.preventDefault();
+        if (newContact.trim() && newContact !== profile.username) {
+            addContact(newContact.trim().toLowerCase());
+            setNewContact('');
+        }
+    };
+
+    return (
+        <div className={`bg-zinc-950 border-r border-hacker-blue/20 flex flex-col h-full ${className}`}>
+            {/* Header */}
+            <div className="p-4 border-b border-hacker-blue/20">
+                <h2 className="text-xl font-bold tracking-widest text-hacker-blue animate-pulse-fast">
+                    CONTACTS
+                </h2>
+                <div className="text-xs text-gray-500 font-mono mt-1">
+                    ID: {profile?.username}
+                </div>
+            </div>
+
+            {/* Add Contact */}
+            <form onSubmit={handleAdd} className="p-4 border-b border-hacker-blue/10">
+                <input
+                    className="w-full bg-black border border-gray-800 text-sm p-2 text-white focus:border-hacker-blue outline-none"
+                    placeholder="ENTER USERNAME..."
+                    value={newContact}
+                    onChange={e => setNewContact(e.target.value)}
+                />
+            </form>
+
+            {/* List */}
+            <div className="flex-1 overflow-y-auto p-2 space-y-1">
+                {contacts.map(contact => (
+                    <button
+                        key={contact.username}
+                        onClick={() => selectContact(contact.username)}
+                        className={`w-full text-left p-3 font-mono text-sm border-l-2 transition-all hover:bg-hacker-blue/10
+                            ${activeContact === contact.username
+                                ? 'border-hacker-blue bg-hacker-blue/20 text-white'
+                                : 'border-transparent text-gray-400'
+                            }`}
+                    >
+                        <div className="flex justify-between items-center">
+                            <span>{contact.username}</span>
+                            <span className={`w-2 h-2 rounded-full ${activeContact === contact.username ? 'bg-hacker-green' : 'bg-gray-800'}`}></span>
+                        </div>
+                    </button>
+                ))}
+            </div>
+
+            {/* Footer Status */}
+            <div className="p-4 border-t border-hacker-blue/20 text-xs text-gray-500 font-mono">
+                MESSAGES LEFT: <span className={messagesLeft === 0 ? "text-red-500" : "text-hacker-green"}>{messagesLeft}/5</span>
+            </div>
+        </div>
+    );
+};
+
+export default Sidebar;

@@ -1,0 +1,60 @@
+import React, { useEffect } from 'react';
+import { useMessageStore } from '../stores/useMessageStore';
+import { useAuthStore } from '../stores/useAuthStore';
+import Sidebar from '../components/chat/Sidebar';
+import ChatWindow from '../components/chat/ChatWindow';
+
+const Chat = () => {
+    const { init, activeContact } = useMessageStore();
+    const { profile, panic } = useAuthStore();
+
+    useEffect(() => {
+        init();
+
+        // Panic Button Listener
+        const handleKeyDown = (e) => {
+            if (e.altKey && e.key.toLowerCase() === 'x') {
+                e.preventDefault();
+                panic();
+            }
+        };
+
+        // Before Unload Warning
+        const handleBeforeUnload = (e) => {
+            e.preventDefault();
+            e.returnValue = "WARNING: REFRESHING WILL CLEAR ALL MESSAGE HISTORY.";
+            return e.returnValue;
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            const { unsubscribe } = useMessageStore.getState();
+            unsubscribe();
+            window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+        };
+    }, []);
+
+    return (
+        <div className="flex h-screen w-screen bg-black overflow-hidden font-mono text-sm relative">
+            {/* Panic Hint - Hidden but present for reference */}
+            <div className="absolute top-2 right-2 text-[10px] text-gray-800 opacity-20 hover:opacity-100 transition-opacity z-50">
+                PANIC: ALT+X
+            </div>
+
+            {/* Sidebar - Hidden on mobile if chat is active */}
+            <Sidebar className={`w-full md:w-80 flex-shrink-0 z-20 transition-transform duration-300 absolute md:relative h-full
+                ${activeContact ? '-translate-x-full md:translate-x-0' : 'translate-x-0'}
+            `} />
+
+            {/* Chat Window - Full width on mobile, takes remaining space on desktop */}
+            <ChatWindow className={`flex-1 w-full h-full transition-transform duration-300 absolute md:relative
+                ${activeContact ? 'translate-x-0' : 'translate-x-full md:translate-x-0'}
+            `} />
+        </div>
+    );
+};
+
+export default Chat;
