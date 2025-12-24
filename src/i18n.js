@@ -1,26 +1,21 @@
-import i18n from "i18next";
-import { initReactI18next } from "react-i18next";
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
 
-const resources = {
-    en: {
-        translation: {
-            "welcome": "Welcome to Irbis",
-            "initializing": "Initializing Secure Connection..."
-        }
-    },
-    tr: {
-        translation: {
-            "welcome": "Irbis'e Hoşgeldiniz",
-            "initializing": "Güvenli Bağlantı Başlatılıyor..."
-        }
-    }
-};
+import en from './locales/en.json';
+import tr from './locales/tr.json';
+
+// Get saved language or default to 'en'
+const savedLanguage = localStorage.getItem('irbis_lang') || 'en';
 
 i18n
     .use(initReactI18next)
     .init({
-        resources,
-        lng: "en",
+        resources: {
+            en: { translation: en },
+            tr: { translation: tr }
+        },
+        lng: savedLanguage,
+        fallbackLng: 'en',
         interpolation: {
             escapeValue: false
         }

@@ -11,6 +11,16 @@ export const useAuthStore = create((set, get) => ({
     isLoading: true,
     loadingMessage: 'INITIALIZING SYSTEM...',
 
+    // Mnemonic flow states
+    showMnemonicModal: false,
+    generatedMnemonic: null,
+    pendingSignupData: null, // { username, password, keyPair }
+
+    // Recovery flow states
+    needsRecovery: false,
+    pendingLoginUser: null, // Supabase auth user waiting for recovery
+    serverPublicKey: null, // Public key from server to verify against
+
     // Actions
     setLoading: (loading, message = '') => set({ isLoading: loading, loadingMessage: message }),
 
@@ -36,18 +46,82 @@ export const useAuthStore = create((set, get) => ({
                     isLoading: false
                 });
                 return;
+            } else {
+                // Session exists but no local keys - need recovery
+                const { data: profileData } = await supabase
+                    .from('profiles')
+                    .select('username, public_key')
+                    .eq('id', session.user.id)
+                    .single();
+
+                if (profileData) {
+                    set({
+                        isLoading: false,
+                        needsRecovery: true,
+                        pendingLoginUser: session.user,
+                        serverPublicKey: profileData.public_key
+                    });
+                    return;
+                }
             }
         }
 
         set({ isLoading: false, isAuthenticated: false, user: null, session: null, profile: null });
     },
 
-    // Signup
+    // Signup - Step 1: Generate mnemonic and show modal
     signup: async (username, password) => {
         set({ isLoading: true, loadingMessage: 'GENERATING ENTROPY...' });
 
         try {
             const email = `${username}@irbis.net`; // Fake email for Supabase Auth
+
+            // 1. Check if username exists
+            const { data: existingProfile } = await supabase
+                .from('profiles')
+                .select('username')
+                .eq('username', username)
+                .single();
+
+            if (existingProfile) {
+                throw new Error('USERNAME_TAKEN');
+            }
+
+            // 2. Generate Identity (mnemonic + keys)
+            set({ loadingMessage: 'FORGING KEYS...' });
+            const identity = await cryptoService.generateIdentity();
+
+            // 3. Store pending data and show mnemonic modal
+            set({
+                isLoading: false,
+                showMnemonicModal: true,
+                generatedMnemonic: identity.mnemonic,
+                pendingSignupData: {
+                    username,
+                    password,
+                    email,
+                    publicKey: identity.publicKey,
+                    privateKey: identity.privateKey
+                }
+            });
+
+        } catch (error) {
+            console.error("Signup Failed:", error);
+            set({ isLoading: false });
+            throw error;
+        }
+    },
+
+    // Signup - Step 2: User confirmed mnemonic, complete signup
+    confirmMnemonic: async () => {
+        const { pendingSignupData } = get();
+        if (!pendingSignupData) return;
+
+        set({ isLoading: true, loadingMessage: 'ESTABLISHING IDENTITY...' });
+
+        try {
+            const { username, password, email, publicKey, privateKey } = pendingSignupData;
+            const publicKeyBase64 = cryptoService.toBase64(publicKey);
 
             // 1. Supabase Auth Signup
             const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -57,13 +131,7 @@ export const useAuthStore = create((set, get) => ({
 
             if (authError) throw authError;
 
-            // 2. Generate Keys
-            set({ loadingMessage: 'FORGING KEYS...' });
-            const keyPair = cryptoService.generateKeyPair();
-            const publicKeyBase64 = cryptoService.toBase64(keyPair.publicKey);
-
-            // 3. Store in Supabase Profiles
-            // Wait for user record to be created (sometimes takes a ms if trigger, but we are doing manual insert)
+            // 2. Store in Supabase Profiles
             const { error: profileError } = await supabase
                 .from('profiles')
                 .insert([
@@ -76,21 +144,33 @@ export const useAuthStore = create((set, get) => ({
 
             if (profileError) throw profileError;
 
-            // 4. Store Locally
-            await storageService.saveIdentity(username, keyPair);
+            // 3. Store Locally
+            await storageService.saveIdentity(username, { publicKey, privateKey });
 
             set({
                 user: authData.user,
                 isAuthenticated: true,
-                profile: { username, publicKey: keyPair.publicKey, privateKey: keyPair.privateKey }
+                profile: { username, publicKey, privateKey },
+                showMnemonicModal: false,
+                generatedMnemonic: null,
+                pendingSignupData: null
             });
 
         } catch (error) {
-            console.error("Signup Failed:", error);
+            console.error("Confirm Mnemonic Failed:", error);
             throw error;
         } finally {
             set({ isLoading: false });
         }
+    },
+
+    // Cancel signup (close mnemonic modal)
+    cancelSignup: () => {
+        set({
+            showMnemonicModal: false,
+            generatedMnemonic: null,
+            pendingSignupData: null
+        });
     },
 
     // Login
@@ -108,50 +188,110 @@ export const useAuthStore = create((set, get) => ({
 
             if (authError) throw authError;
 
-            // 2. Retrieve Local Keys
+            // 2. Check for Local Keys
             const identity = await storageService.getIdentity();
 
-            if (!identity || identity.username !== username) {
-                // If no local keys, we might be on a new device.
-                // For strict security/this demo, we could regen keys or block.
-                // Let's regen keys to allow "Recovery" of account but loss of history.
-                set({ loadingMessage: 'NEW DEVICE DETECTED. REKEYING...' });
-
-                const keyPair = cryptoService.generateKeyPair();
-                const publicKeyBase64 = cryptoService.toBase64(keyPair.publicKey);
-
-                // Update Remote Profile
-                const { error: updateError } = await supabase
-                    .from('profiles')
-                    .update({ public_key: publicKeyBase64 })
-                    .eq('id', authData.user.id);
-
-                if (updateError) throw updateError;
-
-                // Save Local
-                await storageService.saveIdentity(username, keyPair);
-
+            if (identity && identity.username === username) {
+                // Normal Login - keys exist locally
                 set({
                     user: authData.user,
                     isAuthenticated: true,
-                    profile: { username, publicKey: keyPair.publicKey, privateKey: keyPair.privateKey }
+                    profile: identity,
+                    isLoading: false
                 });
-
             } else {
-                // Normal Login
+                // No local keys - need recovery
+                set({ loadingMessage: 'IDENTITY NOT FOUND LOCALLY...' });
+
+                // Fetch server public key for verification
+                const { data: profileData } = await supabase
+                    .from('profiles')
+                    .select('public_key')
+                    .eq('id', authData.user.id)
+                    .single();
+
                 set({
-                    user: authData.user,
-                    isAuthenticated: true,
-                    profile: identity
+                    isLoading: false,
+                    needsRecovery: true,
+                    pendingLoginUser: authData.user,
+                    serverPublicKey: profileData?.public_key || null
                 });
             }
 
         } catch (error) {
             console.error("Login Failed:", error);
+            set({ isLoading: false });
+            throw error;
+        }
+    },
+
+    // Restore identity from mnemonic
+    restoreWithMnemonic: async (mnemonic, username) => {
+        const { pendingLoginUser, serverPublicKey } = get();
+
+        set({ isLoading: true, loadingMessage: 'RESTORING IDENTITY...' });
+
+        try {
+            // 1. Restore keys from mnemonic
+            const restored = await cryptoService.restoreIdentity(mnemonic.trim().toLowerCase());
+            const restoredPublicKeyBase64 = cryptoService.toBase64(restored.publicKey);
+
+            // 2. Verify against server public key
+            if (serverPublicKey && restoredPublicKeyBase64 !== serverPublicKey) {
+                throw new Error('MNEMONIC_MISMATCH');
+            }
+
+            // 3. Get username from profile if not provided
+            let finalUsername = username;
+            if (!finalUsername && pendingLoginUser) {
+                const { data: profileData } = await supabase
+                    .from('profiles')
+                    .select('username')
+                    .eq('id', pendingLoginUser.id)
+                    .single();
+                finalUsername = profileData?.username;
+            }
+
+            // 4. Save locally
+            await storageService.saveIdentity(finalUsername, {
+                publicKey: restored.publicKey,
+                privateKey: restored.privateKey
+            });
+
+            set({
+                user: pendingLoginUser,
+                isAuthenticated: true,
+                profile: {
+                    username: finalUsername,
+                    publicKey: restored.publicKey,
+                    privateKey: restored.privateKey
+                },
+                needsRecovery: false,
+                pendingLoginUser: null,
+                serverPublicKey: null
+            });
+
+        } catch (error) {
+            console.error("Restore Failed:", error);
+            set({ isLoading: false });
             throw error;
         } finally {
             set({ isLoading: false });
         }
+    },
+
+    // Cancel recovery (logout)
+    cancelRecovery: async () => {
+        await supabase.auth.signOut();
+        set({
+            needsRecovery: false,
+            pendingLoginUser: null,
+            serverPublicKey: null,
+            user: null,
+            session: null,
+            isAuthenticated: false,
+            profile: null
+        });
     },
 
     logout: async () => {
@@ -164,7 +304,6 @@ export const useAuthStore = create((set, get) => ({
         set({ isLoading: true, loadingMessage: 'EXECUTING PANIC PROTOCOL...' });
         await storageService.wipeAll();
         await supabase.auth.signOut();
-        // clear cookies manually if needed or reload
         set({ user: null, session: null, isAuthenticated: false, profile: null, isLoading: false });
         window.location.reload();
     }

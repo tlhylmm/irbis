@@ -1,4 +1,5 @@
 import _sodium from 'libsodium-wrappers';
+import * as bip39 from 'bip39';
 
 let sodium;
 
@@ -12,9 +13,52 @@ export const cryptoService = {
         return true;
     },
 
-    // Generate Ed25519 Keypair (Identity)
-    generateKeyPair: () => {
-        return sodium.crypto_sign_keypair();
+    // Generate new identity with mnemonic
+    generateIdentity: async () => {
+        // 1. Generate 12-word mnemonic
+        const mnemonic = bip39.generateMnemonic(128); // 128 bits = 12 words
+
+        // 2. Derive seed from mnemonic
+        const seed = await bip39.mnemonicToSeed(mnemonic);
+
+        // 3. Use first 32 bytes as Ed25519 seed
+        const seedBytes = new Uint8Array(seed.slice(0, 32));
+
+        // 4. Generate keypair from seed (deterministic)
+        const keyPair = sodium.crypto_sign_seed_keypair(seedBytes);
+
+        return {
+            mnemonic,
+            publicKey: keyPair.publicKey,
+            privateKey: keyPair.privateKey
+        };
+    },
+
+    // Restore identity from mnemonic phrase
+    restoreIdentity: async (mnemonic) => {
+        // 1. Validate mnemonic
+        if (!bip39.validateMnemonic(mnemonic)) {
+            throw new Error('INVALID_MNEMONIC');
+        }
+
+        // 2. Derive seed from mnemonic
+        const seed = await bip39.mnemonicToSeed(mnemonic);
+
+        // 3. Use first 32 bytes as Ed25519 seed
+        const seedBytes = new Uint8Array(seed.slice(0, 32));
+
+        // 4. Generate keypair from seed (deterministic - same mnemonic = same keys)
+        const keyPair = sodium.crypto_sign_seed_keypair(seedBytes);
+
+        return {
+            publicKey: keyPair.publicKey,
+            privateKey: keyPair.privateKey
+        };
+    },
+
+    // Validate mnemonic format
+    validateMnemonic: (mnemonic) => {
+        return bip39.validateMnemonic(mnemonic);
     },
 
     // Convert Ed25519 Public Key to X25519 (for encryption)
@@ -47,10 +91,6 @@ export const cryptoService = {
     },
 
     // Encrypt Message
-    // derived from: crypto_box_easy(message, nonce, recipient_x25519, sender_x25519_secret)
-    // We need:
-    // 1. My Private Key (Ed25519) -> Convert to X25519
-    // 2. Recipient Public Key (Ed25519) -> Convert to X25519
     encrypt: (message, myPrivateEdKey, recipientPublicEdKey) => {
         const mySecretX = cryptoService.toCurve25519Secret(myPrivateEdKey);
         const peerPublicX = cryptoService.toCurve25519(recipientPublicEdKey);

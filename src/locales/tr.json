@@ -1,0 +1,63 @@
+{
+    "app": {
+        "title": "IRBIS",
+        "subtitle": "Güvenli Mesajlaşma"
+    },
+    "login": {
+        "title_login": "ERİŞİM TERMİNALİ",
+        "title_signup": "YENİ KİMLİK",
+        "username": "Kullanıcı Adı",
+        "password": "Şifre",
+        "placeholder_user": "kullanici01",
+        "placeholder_pass": "********",
+        "button_login": "BAĞLAN",
+        "button_signup": "BAĞLANTI KUR",
+        "switch_to_signup": "Kimlik mi lazım? Kayıt ol",
+        "switch_to_login": "Erişim kodun var mı? Giriş yap",
+        "error_username_length": "Kullanıcı adı en az 3 karakter olmalı",
+        "error_username_format": "Kullanıcı adı sadece küçük harf ve rakam içerebilir."
+    },
+    "mnemonic": {
+        "title": "KURTARMA İFADESİ",
+        "alert": "KRİTİK GÜVENLİK UYARISI",
+        "description": "Bu 12 kelimeyi sırasıyla yazın. Kimliğinizi kurtarmanın TEK yolu budur.",
+        "copy_button": "TÜM KELİMELERİ KOPYALA",
+        "copied": "PANOYA KOPYALANDI",
+        "warning": "Bu kelimeleri kaybederseniz, mesajlarınıza erişiminizi SONSUZA DEK kaybedersiniz. Asla kimseyle paylaşmayın. Güvenli bir yerde saklayın.",
+        "confirm_checkbox": "Kurtarma ifademi güvenli bir yere kaydettim.",
+        "cancel": "İPTAL",
+        "confirm": "KİMLİĞİ ONAYLA",
+        "confirming": "OLUŞTURULUYOR..."
+    },
+    "recovery": {
+        "title": "ERİŞİMİ GERİ YÜKLE",
+        "subtitle": "KİMLİK KURTARMA",
+        "description": "Yerel anahtarlarınız bulunamadı. Erişimi geri yüklemek için 12 kelimelik kurtarma ifadenizi girin.",
+        "paste_tip": "İpucu: 12 kelimeyi tek seferde yapıştırabilirsiniz",
+        "placeholder": "kelime",
+        "button": "KİMLİĞİ GERİ YÜKLE",
+        "restoring": "GERİ YÜKLENİYOR...",
+        "logout": "ÇIKIŞ",
+        "error_incomplete": "Lütfen 12 kelimenin tamamını girin",
+        "error_invalid": "Geçersiz kurtarma ifadesi. Kelimeleri kontrol edin.",
+        "error_mismatch": "Bu ifade kimliğinizle eşleşmiyor. Yanlış hesap mı?"
+    },
+    "chat": {
+        "sidebar_title": "KİŞİLER",
+        "add_contact": "KİŞİ EKLE",
+        "add_contact_placeholder": "Kullanıcı adı girin...",
+        "no_contacts": "Henüz kişi yok",
+        "no_chat": "Mesajlaşmaya başlamak için bir kişi seçin",
+        "message_placeholder": "Mesajınızı yazın...",
+        "send": "GÖNDER",
+        "messages_left": "mesaj hakkı kaldı",
+        "panic_hint": "PANİK: ALT+X",
+        "encrypted": "ŞİFRELİ"
+    },
+    "errors": {
+        "auth_failed": "Kimlik doğrulama başarısız",
+        "username_taken": "Kullanıcı adı zaten alınmış",
+        "recipient_not_found": "Alıcı bulunamadı",
+        "limit_reached": "LİMİT AŞILDI: 24 saatte 5 mesaj"
+    }
+}

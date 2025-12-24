@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useMessageStore } from '../../stores/useMessageStore';
-import { useTranslation } from 'react-i18next'; // Assuming we'll use this later, sticking to hardcoded for speed first then refactor if requested strictly "no hardcode". User said "Create two JSON files... use {t('messages_title')}". I should fix i18n later or use basic now. Use basic now for structure.
+import { useTranslation } from 'react-i18next';
 
 const ChatWindow = ({ className = '' }) => {
+    const { t } = useTranslation();
     const { activeContact, messages, sendMessage, isSending, error, messagesLeft, selectContact } = useMessageStore();
     const [draft, setDraft] = useState('');
     const messagesEndRef = useRef(null);
@@ -24,7 +25,7 @@ const ChatWindow = ({ className = '' }) => {
     if (!activeContact) {
         return (
             <div className={`bg-black flex flex-col items-center justify-center text-gray-700 font-mono ${className}`}>
-                <p className="animate-pulse">AWAITING TARGET SELECTION...</p>
+                <p className="animate-pulse">{t('chat.no_chat')}</p>
             </div>
         );
     }
@@ -47,7 +48,7 @@ const ChatWindow = ({ className = '' }) => {
                 </div>
                 <div className="flex items-center gap-2">
                     <span className="w-2 h-2 bg-hacker-green rounded-full animate-pulse"></span>
-                    <span className="text-xs text-hacker-green">ENCRYPTED</span>
+                    <span className="text-xs text-hacker-green">{t('chat.encrypted')}</span>
                 </div>
             </div>
 
@@ -92,7 +93,7 @@ const ChatWindow = ({ className = '' }) => {
                         onChange={(e) => setDraft(e.target.value)}
                         disabled={messagesLeft <= 0 || isSending}
                         className="flex-1 bg-black border border-gray-800 p-3 text-white focus:border-hacker-blue outline-none disabled:opacity-50 transition-colors placeholder-gray-700"
-                        placeholder={messagesLeft > 0 ? "INSERT MESSAGE DATA..." : "DAILY LIMIT EXCEEDED"}
+                        placeholder={messagesLeft > 0 ? t('chat.message_placeholder') : t('errors.limit_reached')}
                         autoFocus
                     />
                     <button
@@ -100,7 +101,7 @@ const ChatWindow = ({ className = '' }) => {
                         disabled={messagesLeft <= 0 || isSending}
                         className="bg-hacker-blue/20 text-hacker-blue border border-hacker-blue px-6 font-bold hover:bg-hacker-blue hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {isSending ? 'SENDING...' : 'SEND'}
+                        {isSending ? '...' : t('chat.send')}
                     </button>
                 </form>
             </div>

@@ -1,0 +1,63 @@
+{
+    "app": {
+        "title": "IRBIS",
+        "subtitle": "Secure Messaging"
+    },
+    "login": {
+        "title_login": "ACCESS TERMINAL",
+        "title_signup": "NEW IDENTITY",
+        "username": "Username",
+        "password": "Password",
+        "placeholder_user": "user01",
+        "placeholder_pass": "********",
+        "button_login": "CONNECT",
+        "button_signup": "ESTABLISH LINK",
+        "switch_to_signup": "Need Identity? Register",
+        "switch_to_login": "Has Access Code? Login",
+        "error_username_length": "Username must be at least 3 chars",
+        "error_username_format": "Username must be lowercase letters and numbers only."
+    },
+    "mnemonic": {
+        "title": "RECOVERY PHRASE",
+        "alert": "CRITICAL SECURITY ALERT",
+        "description": "Write down these 12 words in order. They are the ONLY way to recover your identity.",
+        "copy_button": "COPY ALL WORDS",
+        "copied": "COPIED TO CLIPBOARD",
+        "warning": "If you lose these words, you lose access to your messages FOREVER. Never share them with anyone. Store them securely offline.",
+        "confirm_checkbox": "I have saved my recovery phrase in a secure location.",
+        "cancel": "CANCEL",
+        "confirm": "CONFIRM IDENTITY",
+        "confirming": "ESTABLISHING..."
+    },
+    "recovery": {
+        "title": "RESTORE ACCESS",
+        "subtitle": "IDENTITY RECOVERY",
+        "description": "Your local keys were not found. Enter your 12-word recovery phrase to restore access.",
+        "paste_tip": "Tip: You can paste all 12 words at once",
+        "placeholder": "word",
+        "button": "RESTORE IDENTITY",
+        "restoring": "RESTORING...",
+        "logout": "LOGOUT",
+        "error_incomplete": "Please enter all 12 words",
+        "error_invalid": "Invalid recovery phrase. Please check your words.",
+        "error_mismatch": "This phrase does not match your identity. Wrong account?"
+    },
+    "chat": {
+        "sidebar_title": "CONTACTS",
+        "add_contact": "ADD CONTACT",
+        "add_contact_placeholder": "Enter username...",
+        "no_contacts": "No contacts yet",
+        "no_chat": "Select a contact to start messaging",
+        "message_placeholder": "Type your message...",
+        "send": "SEND",
+        "messages_left": "messages left",
+        "panic_hint": "PANIC: ALT+X",
+        "encrypted": "ENCRYPTED"
+    },
+    "errors": {
+        "auth_failed": "Authentication Failed",
+        "username_taken": "Username already taken",
+        "recipient_not_found": "Recipient not found",
+        "limit_reached": "LIMIT REACHED: 5 messages / 24h"
+    }
+}

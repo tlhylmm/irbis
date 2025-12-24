@@ -4,13 +4,11 @@ import { useAuthStore } from './stores/useAuthStore';
 import Login from './pages/Login';
 import LoadingOverlay from './components/ui/LoadingOverlay';
 import Chat from './pages/Chat';
-
-// Placeholder Chat if Chat.jsx not ready yet, but I'll create Chat.jsx next
-// For now I'll import Chat, but if it fails I'll need to create it immediately.
-// Actually, I'll create a simple Chat.jsx dummy in this same turn to avoid import errors.
+import MnemonicDisplayModal from './components/modals/MnemonicDisplayModal';
+import RecoveryModal from './components/modals/RecoveryModal';
 
 function App() {
-    const { init, isAuthenticated, isLoading } = useAuthStore();
+    const { init, isAuthenticated, isLoading, showMnemonicModal, needsRecovery } = useAuthStore();
 
     useEffect(() => {
         init();
@@ -23,11 +21,18 @@ function App() {
     return (
         <>
             <LoadingOverlay />
+
+            {/* Mnemonic Display Modal (Signup) */}
+            {showMnemonicModal && <MnemonicDisplayModal />}
+
+            {/* Recovery Modal (Login without local keys) */}
+            {needsRecovery && <RecoveryModal />}
+
             <BrowserRouter>
                 <Routes>
                     <Route
                         path="/login"
-                        element={!isAuthenticated ? <Login /> : <Navigate to="/" />}
+                        element={!isAuthenticated && !needsRecovery ? <Login /> : <Navigate to="/" />}
                     />
                     <Route
                         path="/"
