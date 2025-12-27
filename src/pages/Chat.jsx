@@ -1,10 +1,12 @@
 import React, { useEffect } from 'react';
 import { useMessageStore } from '../stores/useMessageStore';
 import { useAuthStore } from '../stores/useAuthStore';
+import { useTranslation } from 'react-i18next';
 import Sidebar from '../components/chat/Sidebar';
 import ChatWindow from '../components/chat/ChatWindow';
 
 const Chat = () => {
+    const { t } = useTranslation();
     const { init, activeContact } = useMessageStore();
     const { profile, panic } = useAuthStore();
 
@@ -22,7 +24,7 @@ const Chat = () => {
         // Before Unload Warning
         const handleBeforeUnload = (e) => {
             e.preventDefault();
-            e.returnValue = "WARNING: REFRESHING WILL CLEAR ALL MESSAGE HISTORY.";
+            e.returnValue = t('chat.refresh_warning');
             return e.returnValue;
         };
 
@@ -41,7 +43,7 @@ const Chat = () => {
         <div className="flex h-screen w-screen bg-black overflow-hidden font-mono text-sm relative">
             {/* Panic Hint - Hidden but present for reference */}
             <div className="absolute top-2 right-2 text-[10px] text-gray-800 opacity-20 hover:opacity-100 transition-opacity z-50">
-                PANIC: ALT+X
+                {t('chat.panic_hint')}
             </div>
 
             {/* Sidebar - Hidden on mobile if chat is active */}

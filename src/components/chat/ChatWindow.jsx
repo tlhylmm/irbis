@@ -39,11 +39,11 @@ const ChatWindow = ({ className = '' }) => {
             <div className="h-16 border-b border-hacker-blue/20 flex items-center justify-between px-6 z-10 bg-zinc-950/80 backdrop-blur">
                 <div className="flex items-center gap-4">
                     {/* Mobile Back Button - Hidden on Desktop */}
-                    <button onClick={() => selectContact(null)} className="md:hidden text-hacker-blue">
-                        {'<'}
+                    <button onClick={() => selectContact(null)} className="md:hidden text-hacker-blue text-xl">
+                        ←
                     </button>
                     <span className="text-lg text-white font-bold tracking-widest uppercase">
-                        LINKED: {activeContact}
+                        {t('chat.linked')}: {activeContact}
                     </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -56,7 +56,7 @@ const ChatWindow = ({ className = '' }) => {
             <div className="flex-1 overflow-y-auto p-6 space-y-4 z-10 scrollbar-thin scrollbar-thumb-hacker-blue/30 scrollbar-track-transparent">
                 {activeMessages.length === 0 && (
                     <div className="text-center text-gray-800 mt-20">
-                        -- NO DATA STREAM --
+                        {t('chat.no_data')}
                     </div>
                 )}
                 {activeMessages.map((msg) => (
@@ -101,7 +101,7 @@ const ChatWindow = ({ className = '' }) => {
                         disabled={messagesLeft <= 0 || isSending}
                         className="bg-hacker-blue/20 text-hacker-blue border border-hacker-blue px-6 font-bold hover:bg-hacker-blue hover:text-black transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {isSending ? '...' : t('chat.send')}
+                        {isSending ? t('chat.sending') : t('chat.send')}
                     </button>
                 </form>
             </div>

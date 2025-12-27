@@ -54,15 +54,17 @@ const Sidebar = ({ className = '' }) => {
                     <button
                         key={contact.username}
                         onClick={() => selectContact(contact.username)}
-                        className={`w-full text-left p-3 font-mono text-sm border-l-2 transition-all hover:bg-hacker-blue/10
+                        className={`w-full text-left p-3 font-mono text-sm transition-all
                             ${activeContact === contact.username
-                                ? 'border-hacker-blue bg-hacker-blue/20 text-white'
-                                : 'border-transparent text-gray-400'
+                                ? 'bg-hacker-blue/20 text-hacker-blue border-l-2 border-hacker-blue'
+                                : 'text-gray-400 hover:bg-zinc-900 hover:text-white border-l-2 border-transparent'
                             }`}
                     >
                         <div className="flex justify-between items-center">
                             <span>{contact.username}</span>
-                            <span className={`w-2 h-2 rounded-full ${activeContact === contact.username ? 'bg-hacker-green' : 'bg-gray-800'}`}></span>
+                            {activeContact === contact.username && (
+                                <span className="text-[10px] text-hacker-blue/70">{t('chat.selected')}</span>
+                            )}
                         </div>
                     </button>
                 ))}

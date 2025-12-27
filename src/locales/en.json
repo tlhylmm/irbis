@@ -50,9 +50,29 @@
         "no_chat": "Select a contact to start messaging",
         "message_placeholder": "Type your message...",
         "send": "SEND",
+        "sending": "...",
         "messages_left": "messages left",
         "panic_hint": "PANIC: ALT+X",
-        "encrypted": "ENCRYPTED"
+        "encrypted": "ENCRYPTED",
+        "selected": "ACTIVE",
+        "linked": "LINKED",
+        "no_data": "-- NO DATA STREAM --",
+        "refresh_warning": "WARNING: REFRESHING WILL CLEAR ALL MESSAGE HISTORY."
+    },
+    "loading": {
+        "initializing": "INITIALIZING SYSTEM...",
+        "checking_biometrics": "CHECKING BIOMETRICS...",
+        "generating_entropy": "GENERATING ENTROPY...",
+        "forging_keys": "FORGING KEYS...",
+        "establishing_identity": "ESTABLISHING IDENTITY...",
+        "authenticating": "AUTHENTICATING...",
+        "identity_not_found": "IDENTITY NOT FOUND LOCALLY...",
+        "restoring_identity": "RESTORING IDENTITY...",
+        "terminating_session": "TERMINATING SESSION...",
+        "executing_panic": "EXECUTING PANIC PROTOCOL...",
+        "system_check": "SYSTEM CHECK: SECURE",
+        "encryption": "ENCRYPTION: SODIUM_25519",
+        "connection": "CONNECTION: ESTABLISHED"
     },
     "errors": {
         "auth_failed": "Authentication Failed",

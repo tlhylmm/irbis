@@ -50,9 +50,29 @@
         "no_chat": "Mesajlaşmaya başlamak için bir kişi seçin",
         "message_placeholder": "Mesajınızı yazın...",
         "send": "GÖNDER",
+        "sending": "...",
         "messages_left": "mesaj hakkı kaldı",
         "panic_hint": "PANİK: ALT+X",
-        "encrypted": "ŞİFRELİ"
+        "encrypted": "ŞİFRELİ",
+        "selected": "AKTİF",
+        "linked": "BAĞLI",
+        "no_data": "-- VERİ AKIŞI YOK --",
+        "refresh_warning": "UYARI: YENİLEME TÜM MESAJ GEÇMİŞİNİ SİLECEK."
+    },
+    "loading": {
+        "initializing": "SİSTEM BAŞLATILIYOR...",
+        "checking_biometrics": "BİYOMETRİ KONTROL EDİLİYOR...",
+        "generating_entropy": "ENTROPİ OLUŞTURULUYOR...",
+        "forging_keys": "ANAHTARLAR DÖVÜLİYOR...",
+        "establishing_identity": "KİMLİK OLUŞTURULUYOR...",
+        "authenticating": "KİMLİK DOĞRULANIYOR...",
+        "identity_not_found": "YEREL KİMLİK BULUNAMADI...",
+        "restoring_identity": "KİMLİK GERİ YÜKLENİYOR...",
+        "terminating_session": "OTURUM SONLANDIRILIYOR...",
+        "executing_panic": "PANİK PROTOKOLÜ UYGULUYOR...",
+        "system_check": "SİSTEM KONTROLÜ: GÜVENLİ",
+        "encryption": "ŞİFRELEME: SODIUM_25519",
+        "connection": "BAĞLANTI: KURULDU"
     },
     "errors": {
         "auth_failed": "Kimlik doğrulama başarısız",

@@ -2,6 +2,10 @@ import { create } from 'zustand';
 import { supabase } from '../services/supabaseClient';
 import { cryptoService } from '../services/cryptoService';
 import { storageService } from '../services/storageService';
+import i18n from '../i18n';
+
+// Helper to get translated loading messages
+const t = (key) => i18n.t(key);
 
 export const useAuthStore = create((set, get) => ({
     user: null, // The Supabase Auth User
@@ -9,7 +13,7 @@ export const useAuthStore = create((set, get) => ({
     session: null,
     isAuthenticated: false,
     isLoading: true,
-    loadingMessage: 'INITIALIZING SYSTEM...',
+    loadingMessage: '',
 
     // Mnemonic flow states
     showMnemonicModal: false,
@@ -26,7 +30,7 @@ export const useAuthStore = create((set, get) => ({
 
     // Initialize: Check for session and local keys
     init: async () => {
-        set({ isLoading: true, loadingMessage: 'CHECKING BIOMETRICS...' });
+        set({ isLoading: true, loadingMessage: t('loading.checking_biometrics') });
 
         // Init Crypto
         await cryptoService.init();
@@ -71,7 +75,7 @@ export const useAuthStore = create((set, get) => ({
 
     // Signup - Step 1: Generate mnemonic and show modal
     signup: async (username, password) => {
-        set({ isLoading: true, loadingMessage: 'GENERATING ENTROPY...' });
+        set({ isLoading: true, loadingMessage: t('loading.generating_entropy') });
 
         try {
             const email = `${username}@irbis.net`; // Fake email for Supabase Auth
@@ -88,7 +92,7 @@ export const useAuthStore = create((set, get) => ({
             }
 
             // 2. Generate Identity (mnemonic + keys)
-            set({ loadingMessage: 'FORGING KEYS...' });
+            set({ loadingMessage: t('loading.forging_keys') });
             const identity = await cryptoService.generateIdentity();
 
             // 3. Store pending data and show mnemonic modal
@@ -117,7 +121,7 @@ export const useAuthStore = create((set, get) => ({
         const { pendingSignupData } = get();
         if (!pendingSignupData) return;
 
-        set({ isLoading: true, loadingMessage: 'ESTABLISHING IDENTITY...' });
+        set({ isLoading: true, loadingMessage: t('loading.establishing_identity') });
 
         try {
             const { username, password, email, publicKey, privateKey } = pendingSignupData;
@@ -175,7 +179,7 @@ export const useAuthStore = create((set, get) => ({
 
     // Login
     login: async (username, password) => {
-        set({ isLoading: true, loadingMessage: 'AUTHENTICATING...' });
+        set({ isLoading: true, loadingMessage: t('loading.authenticating') });
 
         try {
             const email = `${username}@irbis.net`;
@@ -201,7 +205,7 @@ export const useAuthStore = create((set, get) => ({
                 });
             } else {
                 // No local keys - need recovery
-                set({ loadingMessage: 'IDENTITY NOT FOUND LOCALLY...' });
+                set({ loadingMessage: t('loading.identity_not_found') });
 
                 // Fetch server public key for verification
                 const { data: profileData } = await supabase
@@ -229,7 +233,7 @@ export const useAuthStore = create((set, get) => ({
     restoreWithMnemonic: async (mnemonic, username) => {
         const { pendingLoginUser, serverPublicKey } = get();
 
-        set({ isLoading: true, loadingMessage: 'RESTORING IDENTITY...' });
+        set({ isLoading: true, loadingMessage: t('loading.restoring_identity') });
 
         try {
             // 1. Restore keys from mnemonic
@@ -295,13 +299,13 @@ export const useAuthStore = create((set, get) => ({
     },
 
     logout: async () => {
-        set({ isLoading: true, loadingMessage: 'TERMINATING SESSION...' });
+        set({ isLoading: true, loadingMessage: t('loading.terminating_session') });
         await supabase.auth.signOut();
         set({ user: null, session: null, isAuthenticated: false, profile: null, isLoading: false });
     },
 
     panic: async () => {
-        set({ isLoading: true, loadingMessage: 'EXECUTING PANIC PROTOCOL...' });
+        set({ isLoading: true, loadingMessage: t('loading.executing_panic') });
         await storageService.wipeAll();
         await supabase.auth.signOut();
         set({ user: null, session: null, isAuthenticated: false, profile: null, isLoading: false });
