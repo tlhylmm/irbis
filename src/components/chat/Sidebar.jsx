@@ -6,8 +6,8 @@ import LanguageToggle from '../ui/LanguageToggle';
 
 const Sidebar = ({ className = '' }) => {
     const { t } = useTranslation();
-    const { contacts, selectContact, activeContact, addContact, messagesLeft } = useMessageStore();
-    const { profile } = useAuthStore();
+    const { contacts, selectContact, activeContact, addContact, messagesLeft, unreadContacts, isLoadingMessages } = useMessageStore();
+    const { profile, logout } = useAuthStore();
     const [newContact, setNewContact] = useState('');
 
     const handleAdd = (e) => {
@@ -16,6 +16,10 @@ const Sidebar = ({ className = '' }) => {
             addContact(newContact.trim().toLowerCase());
             setNewContact('');
         }
+    };
+
+    const handleLogout = async () => {
+        await logout();
     };
 
     return (
@@ -45,34 +49,61 @@ const Sidebar = ({ className = '' }) => {
 
             {/* List */}
             <div className="flex-1 overflow-y-auto p-2 space-y-1">
-                {contacts.length === 0 && (
+                {isLoadingMessages && (
+                    <div className="text-center text-hacker-blue text-xs py-4 animate-pulse">
+                        {t('chat.loading_messages')}
+                    </div>
+                )}
+                {!isLoadingMessages && contacts.length === 0 && (
                     <div className="text-center text-gray-700 text-sm py-8">
                         {t('chat.no_contacts')}
                     </div>
                 )}
-                {contacts.map(contact => (
-                    <button
-                        key={contact.username}
-                        onClick={() => selectContact(contact.username)}
-                        className={`w-full text-left p-3 font-mono text-sm transition-all
-                            ${activeContact === contact.username
-                                ? 'bg-hacker-blue/20 text-hacker-blue border-l-2 border-hacker-blue'
-                                : 'text-gray-400 hover:bg-zinc-900 hover:text-white border-l-2 border-transparent'
-                            }`}
-                    >
-                        <div className="flex justify-between items-center">
-                            <span>{contact.username}</span>
-                            {activeContact === contact.username && (
-                                <span className="text-[10px] text-hacker-blue/70">{t('chat.selected')}</span>
-                            )}
-                        </div>
-                    </button>
-                ))}
+                {contacts.map(contact => {
+                    const hasUnread = unreadContacts.has(contact.username);
+                    const isActive = activeContact === contact.username;
+
+                    return (
+                        <button
+                            key={contact.username}
+                            onClick={() => selectContact(contact.username)}
+                            className={`w-full text-left p-3 font-mono text-sm transition-all relative
+                                ${isActive
+                                    ? 'bg-hacker-blue/20 text-hacker-blue border-l-2 border-hacker-blue'
+                                    : hasUnread
+                                        ? 'text-white border-l-2 border-hacker-green bg-hacker-green/10 animate-pulse'
+                                        : 'text-gray-400 hover:bg-zinc-900 hover:text-white border-l-2 border-transparent'
+                                }`}
+                        >
+                            <div className="flex justify-between items-center">
+                                <span className={hasUnread && !isActive ? 'text-hacker-green font-bold' : ''}>
+                                    {contact.username}
+                                </span>
+                                {hasUnread && !isActive && (
+                                    <span className="text-[10px] text-hacker-green bg-hacker-green/20 px-1.5 py-0.5 rounded animate-pulse">
+                                        {t('chat.unread')}
+                                    </span>
+                                )}
+                                {isActive && (
+                                    <span className="text-[10px] text-hacker-blue/70">{t('chat.selected')}</span>
+                                )}
+                            </div>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* Footer Status */}
-            <div className="p-4 border-t border-hacker-blue/20 text-xs text-gray-500 font-mono">
-                <span className={messagesLeft === 0 ? "text-red-500" : "text-hacker-green"}>{messagesLeft}/5</span> {t('chat.messages_left')}
+            <div className="p-4 border-t border-hacker-blue/20 space-y-3">
+                <div className="text-xs text-gray-500 font-mono">
+                    <span className={messagesLeft === 0 ? "text-red-500" : "text-hacker-green"}>{messagesLeft}/5</span> {t('chat.messages_left')}
+                </div>
+                <button
+                    onClick={handleLogout}
+                    className="w-full py-2 text-xs font-bold tracking-wider border border-red-500/50 text-red-500 bg-red-500/10 hover:bg-red-500 hover:text-white transition-all animate-pulse"
+                >
+                    {t('chat.logout')}
+                </button>
             </div>
         </div>
     );

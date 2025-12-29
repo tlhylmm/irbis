@@ -7,11 +7,33 @@ import Chat from './pages/Chat';
 import MnemonicDisplayModal from './components/modals/MnemonicDisplayModal';
 import RecoveryModal from './components/modals/RecoveryModal';
 
+// Tab title obfuscation when not focused
+const REAL_TITLE = 'IRBIS';
+const HIDDEN_TITLE = '**********';
+
 function App() {
     const { init, isAuthenticated, isLoading, showMnemonicModal, needsRecovery } = useAuthStore();
 
     useEffect(() => {
         init();
+
+        // Handle tab visibility change for encrypted feeling
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                document.title = HIDDEN_TITLE;
+            } else {
+                document.title = REAL_TITLE;
+            }
+        };
+
+        // Set initial title
+        document.title = REAL_TITLE;
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
     }, [init]);
 
     if (isLoading) {

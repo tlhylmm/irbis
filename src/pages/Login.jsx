@@ -9,7 +9,9 @@ const Login = () => {
     const [isSignup, setIsSignup] = useState(false);
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -26,6 +28,8 @@ const Login = () => {
             return;
         }
 
+        setIsSubmitting(true);
+
         try {
             if (isSignup) {
                 await signup(username, password);
@@ -33,11 +37,18 @@ const Login = () => {
                 await login(username, password);
             }
         } catch (err) {
+            // Handle specific error codes
             if (err.message === 'USERNAME_TAKEN') {
-                setError(t('errors.username_taken'));
+                setError(t('login.error_username_exists'));
+            } else if (err.message?.includes('Invalid login credentials') || err.code === 'invalid_credentials') {
+                setError(t('login.error_wrong_credentials'));
+            } else if (err.message === 'User already registered') {
+                setError(t('login.error_username_exists'));
             } else {
                 setError(err.message || t('errors.auth_failed'));
             }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -64,18 +75,29 @@ const Login = () => {
                             onChange={(e) => setUsername(e.target.value.toLowerCase())}
                             className="w-full bg-black border border-gray-700 focus:border-hacker-blue text-white p-3 outline-none transition-colors"
                             placeholder={t('login.placeholder_user')}
+                            disabled={isSubmitting}
                         />
                     </div>
 
                     <div>
                         <label className="block text-xs uppercase text-gray-500 mb-1">{t('login.password')}</label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="w-full bg-black border border-gray-700 focus:border-hacker-blue text-white p-3 outline-none transition-colors"
-                            placeholder={t('login.placeholder_pass')}
-                        />
+                        <div className="relative">
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                className="w-full bg-black border border-gray-700 focus:border-hacker-blue text-white p-3 pr-16 outline-none transition-colors"
+                                placeholder={t('login.placeholder_pass')}
+                                disabled={isSubmitting}
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-hacker-blue transition-colors px-2 py-1"
+                            >
+                                {showPassword ? t('login.hide_password') : t('login.show_password')}
+                            </button>
+                        </div>
                     </div>
 
                     {error && (
@@ -86,16 +108,18 @@ const Login = () => {
 
                     <button
                         type="submit"
-                        className="w-full bg-hacker-blue/10 border border-hacker-blue text-hacker-blue py-3 hover:bg-hacker-blue hover:text-black transition-all duration-300 uppercase tracking-widest font-bold"
+                        disabled={isSubmitting}
+                        className="w-full bg-hacker-blue/10 border border-hacker-blue text-hacker-blue py-3 hover:bg-hacker-blue hover:text-black transition-all duration-300 uppercase tracking-widest font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                        {isSignup ? t('login.button_signup') : t('login.button_login')}
+                        {isSubmitting ? '...' : (isSignup ? t('login.button_signup') : t('login.button_login'))}
                     </button>
                 </form>
 
                 <div className="mt-6 text-center text-sm text-gray-500">
                     <button
-                        onClick={() => setIsSignup(!isSignup)}
+                        onClick={() => { setIsSignup(!isSignup); setError(''); }}
                         className="hover:text-white underline decoration-dotted underline-offset-4"
+                        disabled={isSubmitting}
                     >
                         {isSignup ? t('login.switch_to_login') : t('login.switch_to_signup')}
                     </button>

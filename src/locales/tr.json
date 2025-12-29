@@ -1,6 +1,6 @@
 {
     "app": {
-        "title": "IRBIS",
+        "title": "İRBİŞ",
         "subtitle": "Güvenli Mesajlaşma"
     },
     "login": {
@@ -14,8 +14,12 @@
         "button_signup": "BAĞLANTI KUR",
         "switch_to_signup": "Kimlik mi lazım? Kayıt ol",
         "switch_to_login": "Erişim kodun var mı? Giriş yap",
+        "show_password": "Göster",
+        "hide_password": "Gizle",
         "error_username_length": "Kullanıcı adı en az 3 karakter olmalı",
-        "error_username_format": "Kullanıcı adı sadece küçük harf ve rakam içerebilir."
+        "error_username_format": "Kullanıcı adı sadece küçük harf ve rakam içerebilir.",
+        "error_wrong_credentials": "Geçersiz kullanıcı adı veya şifre",
+        "error_username_exists": "Kullanıcı adı zaten alınmış"
     },
     "mnemonic": {
         "title": "KURTARMA İFADESİ",
@@ -57,7 +61,21 @@
         "selected": "AKTİF",
         "linked": "BAĞLI",
         "no_data": "-- VERİ AKIŞI YOK --",
-        "refresh_warning": "UYARI: YENİLEME TÜM MESAJ GEÇMİŞİNİ SİLECEK."
+        "refresh_warning": "UYARI: YENİLEME TÜM MESAJ GEÇMİŞİNİ SİLECEK.",
+        "unread": "YENİ",
+        "loading_messages": "MESAJLAR YÜKLENİYOR...",
+        "logout": "ÇIKIŞ",
+        "recipient_not_found": "Kullanıcı mevcut değil"
+    },
+    "welcome": {
+        "title": "İRBİŞ'E HOŞ GELDİNİZ",
+        "subtitle": "Güvenli Uçtan Uca Şifreli Mesajlaşma",
+        "line1": "Mesajlarınız askeri düzey kriptografi ile şifrelenir.",
+        "line2": "Sadece siz ve alıcınız okuyabilir.",
+        "line3": "Mesajlar teslimattan sonra sunucudan otomatik silinir.",
+        "line4": "Acil durumlarda ALT+X ile tüm yerel verileri anında silin.",
+        "tip": "Güvenli mesajlaşmaya başlamak için bir kişi ekleyin.",
+        "button": "BAŞLA"
     },
     "loading": {
         "initializing": "SİSTEM BAŞLATILIYOR...",

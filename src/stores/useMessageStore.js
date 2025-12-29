@@ -3,6 +3,9 @@ import { supabase } from '../services/supabaseClient';
 import { cryptoService } from '../services/cryptoService';
 import { storageService } from '../services/storageService';
 import { useAuthStore } from './useAuthStore';
+import i18n from '../i18n';
+
+const t = (key) => i18n.t(key);
 
 // Helper to manage cookies
 const setCookie = (name, value, hours) => {
@@ -31,6 +34,8 @@ export const useMessageStore = create((set, get) => ({
     activeContact: null, // Username of currently open chat
     messages: {}, // Map: { username: [messageObjects] } - ephemeral memory only
     subscription: null, // Track realtime subscription
+    unreadContacts: new Set(), // Track contacts with unread messages
+    isLoadingMessages: false, // Loading state for fetching messages
 
     messagesLeft: 5,
     isSending: false,
@@ -38,6 +43,7 @@ export const useMessageStore = create((set, get) => ({
 
     // Initialize: Load contacts and limit
     init: async () => {
+        set({ isLoadingMessages: true });
         const contacts = await storageService.getContacts();
         set({ contacts });
 
@@ -45,40 +51,56 @@ export const useMessageStore = create((set, get) => ({
         const limitParams = getCookie('irbis_msg_limit');
         if (limitParams) {
             const [count, date] = limitParams.split('|');
-            // If stored date is still today (dumb check, or 24h check)
-            // Prompt said "5 messages per 24 hours".
-            // Let's simplified check: if Cookie exists, use it. If not, reset.
-            // We set cookie to expire in 24h on first send.
             set({ messagesLeft: parseInt(count, 10) });
         } else {
             set({ messagesLeft: 5 });
         }
 
         // Check for Pending Messages (Offline Support)
-        const { data: pendingMessages } = await supabase
-            .from('messages')
-            .select('*')
-            .eq('recipient_username', useAuthStore.getState().profile.username);
+        const profile = useAuthStore.getState().profile;
+        if (profile?.username) {
+            const { data: pendingMessages } = await supabase
+                .from('messages')
+                .select('*')
+                .eq('recipient_username', profile.username);
 
-        if (pendingMessages && pendingMessages.length > 0) {
-            console.log(`[OFFLINE] Found ${pendingMessages.length} pending messages.`);
-            for (const msg of pendingMessages) {
-                await get().handleIncomingMessage(msg);
+            if (pendingMessages && pendingMessages.length > 0) {
+                console.log(`[OFFLINE] Found ${pendingMessages.length} pending messages.`);
+                for (const msg of pendingMessages) {
+                    await get().handleIncomingMessage(msg, true); // true = mark as unread
+                }
             }
         }
+
+        set({ isLoadingMessages: false });
 
         // Subscribe to incoming messages
         get().subscribeToMessages();
     },
 
-    // Switch Chat
+    // Switch Chat - clears unread for this contact
     selectContact: (username) => {
+        const { unreadContacts } = get();
+        if (username && unreadContacts.has(username)) {
+            const newUnread = new Set(unreadContacts);
+            newUnread.delete(username);
+            set({ unreadContacts: newUnread });
+        }
         set({ activeContact: username, error: null });
+    },
+
+    // Mark contact as read
+    markAsRead: (username) => {
+        const { unreadContacts } = get();
+        if (unreadContacts.has(username)) {
+            const newUnread = new Set(unreadContacts);
+            newUnread.delete(username);
+            set({ unreadContacts: newUnread });
+        }
     },
 
     // Add a manual contact (starts a chat)
     addContact: async (username) => {
-        // Basic check if already exists
         const { contacts } = get();
         if (!contacts.find(c => c.username === username)) {
             await storageService.saveContact(username);
@@ -94,7 +116,7 @@ export const useMessageStore = create((set, get) => ({
         const { profile: myProfile } = useAuthStore.getState();
 
         if (messagesLeft <= 0) {
-            set({ error: "LIMIT REACHED: 5 messages / 24h" });
+            set({ error: t('errors.limit_reached') });
             return;
         }
 
@@ -103,14 +125,18 @@ export const useMessageStore = create((set, get) => ({
         set({ isSending: true, error: null });
 
         try {
-            // 1. Fetch Recipient Public Key
+            // 1. Check if recipient exists
             const { data: recipientData, error: profileError } = await supabase
                 .from('profiles')
                 .select('public_key')
                 .eq('username', activeContact)
                 .single();
 
-            if (profileError || !recipientData) throw new Error("RECIPIENT_NOT_FOUND");
+            if (profileError || !recipientData) {
+                set({ error: t('chat.recipient_not_found') });
+                set({ isSending: false });
+                return;
+            }
 
             // 2. Encrypt
             const myPrivKey = myProfile.privateKey;
@@ -132,9 +158,9 @@ export const useMessageStore = create((set, get) => ({
 
             // 4. Update Local State (Ephemeral)
             const newMessage = {
-                id: Date.now(), // Temp ID
+                id: Date.now(),
                 sender: myProfile.username,
-                content: content, // We store the plain text in memory for display
+                content: content,
                 isMine: true,
                 timestamp: new Date()
             };
@@ -148,21 +174,7 @@ export const useMessageStore = create((set, get) => ({
             // 6. Update Limit
             const newCount = messagesLeft - 1;
             set({ messagesLeft: newCount });
-
-            // Update cookie (simple logic: if not set, set for 24h. If set, update val keep expiry?)
-            // Simplest: Set cookie with current expiry? 
-            // Let's just reset 24h window on every message for simplicity or just simpler:
-            // Proper: 5 msgs per rolling 24h? Or fixed? Prompt: "per 24 hours".
-            // Implementation: Set cookie 'irbis_msg_limit=4|Timestamp' expires in 24h.
-            // If cookie exists, only update the count part.
-            const existingCookie = getCookie('irbis_msg_limit');
-            if (!existingCookie) {
-                setCookie('irbis_msg_limit', `${newCount}|${Date.now()}`, 24);
-            } else {
-                // Re-set with same logic, simpler to just overwrite for now as "Limit resets 24h after first msg"
-                // Or just update content
-                setCookie('irbis_msg_limit', `${newCount}|${Date.now()}`, 24);
-            }
+            setCookie('irbis_msg_limit', `${newCount}|${Date.now()}`, 24);
 
         } catch (err) {
             console.error("Send Failed", err);
@@ -208,10 +220,12 @@ export const useMessageStore = create((set, get) => ({
                 filter: `recipient_username=eq.${myProfile.username}`
             }, async (payload) => {
                 console.log("REALTIME MSG RECEIVED", payload);
-                await get().handleIncomingMessage(payload.new);
+                await get().handleIncomingMessage(payload.new, true);
             })
             .subscribe((status) => {
-                console.log("REALTIME STATUS:", status);
+                if (import.meta.env.DEV) {
+                    console.log("REALTIME MSG RECEIVED", payload);
+                }
             });
 
         set({ subscription: newSub });
@@ -226,8 +240,9 @@ export const useMessageStore = create((set, get) => ({
         }
     },
 
-    handleIncomingMessage: async (msgRow) => {
+    handleIncomingMessage: async (msgRow, markUnread = false) => {
         const { profile: myProfile } = useAuthStore.getState();
+        const { activeContact, unreadContacts } = get();
         if (!myProfile) return;
 
         try {
@@ -239,7 +254,6 @@ export const useMessageStore = create((set, get) => ({
                 .single();
 
             if (!senderData) {
-                // Sender doesn't exist, delete the undeliverable message
                 await supabase.from('messages').delete().eq('id', msgRow.id);
                 console.log(`[SECURE] Orphan message ${msgRow.id} burned.`);
                 return;
@@ -258,8 +272,6 @@ export const useMessageStore = create((set, get) => ({
                 );
             } catch (decryptErr) {
                 console.error("Decryption failed for msg", msgRow.id, decryptErr);
-                // Keys have changed (e.g., after panic). Message is unreadable.
-                // Still delete it from the server to maintain security.
                 await supabase.from('messages').delete().eq('id', msgRow.id);
                 console.log(`[SECURE] Unreadable message ${msgRow.id} burned.`);
                 return;
@@ -282,11 +294,18 @@ export const useMessageStore = create((set, get) => ({
 
             get().addMessageToStore(msgRow.sender_username, messageObj);
 
-            // 4. Update Contacts
+            // 4. Mark as unread if not currently viewing this contact
+            if (markUnread && msgRow.sender_username !== activeContact) {
+                const newUnread = new Set(unreadContacts);
+                newUnread.add(msgRow.sender_username);
+                set({ unreadContacts: newUnread });
+            }
+
+            // 5. Update Contacts
             await storageService.saveContact(msgRow.sender_username);
             set({ contacts: await storageService.getContacts() });
 
-            // 5. DELETE from Server (Blind Courier)
+            // 6. DELETE from Server (Blind Courier)
             await supabase
                 .from('messages')
                 .delete()
@@ -296,12 +315,11 @@ export const useMessageStore = create((set, get) => ({
 
         } catch (e) {
             console.error("Incoming Msg Error", e);
-            // Attempt to delete even on unexpected errors to prevent message buildup
             try {
                 await supabase.from('messages').delete().eq('id', msgRow.id);
             } catch (_) { /* ignore */ }
         }
     },
 
-    reset: () => set({ messages: {}, contacts: [], activeContact: null })
+    reset: () => set({ messages: {}, contacts: [], activeContact: null, unreadContacts: new Set() })
 }));

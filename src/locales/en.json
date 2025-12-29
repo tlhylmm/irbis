@@ -14,8 +14,12 @@
         "button_signup": "ESTABLISH LINK",
         "switch_to_signup": "Need Identity? Register",
         "switch_to_login": "Has Access Code? Login",
+        "show_password": "Show",
+        "hide_password": "Hide",
         "error_username_length": "Username must be at least 3 chars",
-        "error_username_format": "Username must be lowercase letters and numbers only."
+        "error_username_format": "Username must be lowercase letters and numbers only.",
+        "error_wrong_credentials": "Invalid username or password",
+        "error_username_exists": "Username already taken"
     },
     "mnemonic": {
         "title": "RECOVERY PHRASE",
@@ -57,7 +61,21 @@
         "selected": "ACTIVE",
         "linked": "LINKED",
         "no_data": "-- NO DATA STREAM --",
-        "refresh_warning": "WARNING: REFRESHING WILL CLEAR ALL MESSAGE HISTORY."
+        "refresh_warning": "WARNING: REFRESHING WILL CLEAR ALL MESSAGE HISTORY.",
+        "unread": "NEW",
+        "loading_messages": "LOADING MESSAGES...",
+        "logout": "LOGOUT",
+        "recipient_not_found": "User does not exist"
+    },
+    "welcome": {
+        "title": "WELCOME TO IRBIS",
+        "subtitle": "Secure End-to-End Encrypted Messaging",
+        "line1": "Your messages are encrypted with military-grade cryptography.",
+        "line2": "Only you and your recipient can read them.",
+        "line3": "Messages are automatically deleted from the server after delivery.",
+        "line4": "Use ALT+X to instantly wipe all local data in emergencies.",
+        "tip": "Add a contact to start messaging securely.",
+        "button": "BEGIN"
     },
     "loading": {
         "initializing": "INITIALIZING SYSTEM...",
